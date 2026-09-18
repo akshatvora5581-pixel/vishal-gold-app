@@ -1059,6 +1059,25 @@ class FirebaseService {
     }
   }
 
+  Future<void> deleteCategory({
+    required String id,
+    required String performedBy,
+  }) async {
+    try {
+      await _firestore.collection(categoriesCollection).doc(id).delete();
+
+      await logAdminAction(
+        adminId: performedBy,
+        action: 'DELETE_CATEGORY',
+        targetId: id,
+        targetType: 'category',
+        details: 'Deleted category: $id',
+      );
+    } catch (e) {
+      throw 'Failed to delete category: ${e.toString()}';
+    }
+  }
+
   /// ========== SUBCATEGORY OPERATIONS ==========
 
   Stream<QuerySnapshot> getSubcategories(
@@ -1137,6 +1156,25 @@ class FirebaseService {
       );
     } catch (e) {
       throw 'Failed to update subcategory: ${e.toString()}';
+    }
+  }
+
+  Future<void> deleteSubcategory({
+    required String id,
+    required String performedBy,
+  }) async {
+    try {
+      await _firestore.collection(subcategoriesCollection).doc(id).delete();
+
+      await logAdminAction(
+        adminId: performedBy,
+        action: 'DELETE_SUBCATEGORY',
+        targetId: id,
+        targetType: 'subcategory',
+        details: 'Deleted subcategory: $id',
+      );
+    } catch (e) {
+      throw 'Failed to delete subcategory: ${e.toString()}';
     }
   }
 

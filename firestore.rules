@@ -1,0 +1,86 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- Helper Functions ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email in ['admin@vishalgold.com', 'rushabh.makim123@gmail.com', 'akshatvora5581@gmail.com'] ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true))
+      );
+    }
+
+    // --- Public Content (Everyone can view) ---
+    match /categories/{categoryId} {
+      allow read: if true; 
+      allow write: if isAdmin();
+    }
+    
+    match /subcategories/{subcategoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /market_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // --- User Specific Data (Private) ---
+    match /users/{userId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+      allow read: if isAdmin();
+    }
+    
+    match /orders/{orderId} {
+      allow create: if isAuthenticated();
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.user_id || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+    
+    match /cart_items/{itemId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == request.resource.data.user_id;
+    }
+    
+    match /wishlist_items/{itemId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == request.resource.data.user_id;
+    }
+
+    // --- Admin & Staging ---
+    match /admin_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+    
+    match /staging/{docId} {
+      allow read, write: if isAdmin();
+    }
+    
+    match /admins/{adminId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // Secure by default
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

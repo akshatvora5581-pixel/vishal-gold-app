@@ -298,11 +298,14 @@ class _SubcategoryManagementScreenState
   }
 
   Future<void> _deleteSubcategory(Subcategory subcategory) async {
+    final performerId =
+        Provider.of<AuthProvider>(context, listen: false).currentUser?.uid ??
+        'unknown_admin';
     try {
-      await FirebaseFirestore.instance
-          .collection('subcategories')
-          .doc(subcategory.id)
-          .delete();
+      await _firebaseService.deleteSubcategory(
+        id: subcategory.id,
+        performedBy: performerId,
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

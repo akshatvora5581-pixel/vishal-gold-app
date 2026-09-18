@@ -259,11 +259,14 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
   }
 
   Future<void> _deleteCategory(Category category) async {
+    final performerId =
+        Provider.of<AuthProvider>(context, listen: false).currentUser?.uid ??
+        'unknown_admin';
     try {
-      await FirebaseFirestore.instance
-          .collection('categories')
-          .doc(category.id)
-          .delete();
+      await _firebaseService.deleteCategory(
+        id: category.id,
+        performedBy: performerId,
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
